@@ -13,3 +13,7 @@ htmlcov/
 .DS_Store
 .idea/
 .vscode/
+
+# Source documents stay local; never commit company or client files
+data/**
+!data/README.md

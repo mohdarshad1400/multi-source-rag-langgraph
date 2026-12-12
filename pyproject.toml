@@ -14,6 +14,10 @@ dependencies = [
     "uvicorn[standard]>=0.30",
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
+    "azure-ai-documentintelligence>=1.0",
+    "azure-search-documents>=11.6",
+    "openai>=1.40",
+    "tiktoken>=0.7",
 ]
 
 [project.optional-dependencies]
@@ -31,6 +35,12 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    # starlette's TestClient warning about httpx; not our code
+    "ignore::DeprecationWarning:fastapi.testclient",
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
 
 [tool.ruff]
 line-length = 100
