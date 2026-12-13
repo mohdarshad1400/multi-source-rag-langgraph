@@ -36,6 +36,16 @@ class DocumentIntelligenceSettings(BaseModel):
 class PipelineSettings(BaseModel):
     max_retries: int = Field(default=2, ge=0, le=5)
     min_confidence: float = Field(default=0.7, ge=0.0, le=1.0)
+    max_parent_docs: int = Field(default=4, ge=1, le=10)
+
+
+# Collection name -> what it contains. The query rewrite agent reads these
+# descriptions to decide where to search. Override with the COLLECTIONS env var (JSON).
+DEFAULT_COLLECTIONS = {
+    "hr_policies": "Employee handbook, leave, benefits, travel and expense policies",
+    "finance_reports": "Annual and quarterly reports, revenue, costs and financial results",
+    "product_docs": "Product manuals, features, setup guides and troubleshooting",
+}
 
 
 class Settings(BaseSettings):
@@ -53,6 +63,7 @@ class Settings(BaseSettings):
     azure_search: AzureSearchSettings = AzureSearchSettings()
     doc_intelligence: DocumentIntelligenceSettings = DocumentIntelligenceSettings()
     pipeline: PipelineSettings = PipelineSettings()
+    collections: dict[str, str] = Field(default_factory=lambda: dict(DEFAULT_COLLECTIONS))
 
     database_url: SecretStr = SecretStr("postgresql://rag:rag@localhost:5432/rag")
 
