@@ -19,6 +19,17 @@ def test_secrets_are_masked(monkeypatch):
     assert settings.azure_openai.api_key.get_secret_value() == "super-secret"
 
 
+def test_default_collections_are_set():
+    settings = Settings(_env_file=None)
+    assert "hr_policies" in settings.collections
+
+
+def test_collections_can_be_overridden_with_json(monkeypatch):
+    monkeypatch.setenv("COLLECTIONS", '{"legal": "Contracts and NDAs"}')
+    settings = Settings(_env_file=None)
+    assert settings.collections == {"legal": "Contracts and NDAs"}
+
+
 def test_invalid_confidence_is_rejected(monkeypatch):
     monkeypatch.setenv("PIPELINE__MIN_CONFIDENCE", "1.5")
     with pytest.raises(ValidationError):

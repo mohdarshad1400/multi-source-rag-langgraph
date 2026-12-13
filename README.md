@@ -8,7 +8,7 @@ to return grounded answers with a confidence score.
 > The original code is proprietary, so this version is written from scratch and uses
 > public/sample documents only.
 
-**Status:** 🚧 In progress — project setup and ingestion pipeline done; LangGraph agents coming next.
+**Status:** 🚧 In progress — ingestion, Query Rewrite and Retrieval agents done; Generation and Verification coming next.
 
 ## Planned architecture
 
@@ -47,6 +47,28 @@ flowchart LR
 python -m rag_pipeline.ingestion --input data/hr_policies --collection hr_policies --create-index
 ```
 
+## Agents
+
+**Query Rewrite agent.** Rewrites the user question into a search query (expands
+abbreviations, adds the terms documents would use) and routes it to one or more
+collections, using the collection descriptions from config. The model returns structured
+output, so there is no free-text parsing. Collection names the model makes up are dropped.
+If the model call fails, the original question is searched across all collections, so a
+rewrite failure never fails the request. On a retry, the agent sees why the last attempt
+failed and writes a different query.
+
+**Retrieval agent.** Runs one hybrid query on Azure AI Search: keyword (BM25) and vector
+search merged with Reciprocal Rank Fusion, then re-scored by the semantic ranker. It searches
+only child chunks in the routed collections, keeps each parent once (at the rank of its best
+child), and returns the parent chunks with title, section and page for citations.
+
+| Question | Rewritten query | Routed to |
+|---|---|---|
+| "how many leaves do i get??" | "annual paid leave entitlement per year" | `hr_policies` |
+| "Q3 rev vs Q2" | "third quarter revenue compared to second quarter revenue" | `finance_reports` |
+
+*Example of the intended behaviour, not measured output.*
+
 ## Tech stack
 
 Python · LangGraph · LangChain · Azure OpenAI · Azure AI Search · Azure Document Intelligence ·
@@ -73,7 +95,9 @@ docker compose up --build
 src/rag_pipeline/
 ├── api/          # FastAPI app and routes
 ├── core/         # logging and shared utilities
+├── agents/       # LangGraph state, graph, Query Rewrite and Retrieval agents
 ├── ingestion/    # parser, chunker, embedder, indexer, pipeline, CLI
+├── retrieval/    # Azure AI Search hybrid retriever
 └── config.py     # typed settings, grouped per Azure service
 tests/
 data/             # local source documents (git-ignored)
