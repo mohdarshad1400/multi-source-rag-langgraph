@@ -43,3 +43,20 @@ class RetrievedDocument(BaseModel):
     @property
     def citation(self) -> str:
         return f"{self.title}, p.{self.page_number}"
+
+    def to_source(self) -> "SourceRef":
+        return SourceRef(
+            title=self.title,
+            section=self.section,
+            page_number=self.page_number,
+            source_path=self.source_path,
+        )
+
+
+class SourceRef(BaseModel):
+    """A source shown to the user next to the answer."""
+
+    title: str
+    section: str
+    page_number: int
+    source_path: str
