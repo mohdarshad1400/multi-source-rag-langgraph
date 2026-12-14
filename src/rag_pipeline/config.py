@@ -34,7 +34,9 @@ class DocumentIntelligenceSettings(BaseModel):
 
 
 class PipelineSettings(BaseModel):
-    max_retries: int = Field(default=2, ge=0, le=5)
+    # Capped at 3: each retry runs the full rewrite -> verify loop again, which costs
+    # 4 LLM calls and stays inside LangGraph's default recursion limit of 25 steps.
+    max_retries: int = Field(default=2, ge=0, le=3)
     min_confidence: float = Field(default=0.7, ge=0.0, le=1.0)
     max_parent_docs: int = Field(default=4, ge=1, le=10)
 
