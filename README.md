@@ -8,7 +8,7 @@ to return grounded answers with a confidence score.
 > The original code is proprietary, so this version is written from scratch and uses
 > public/sample documents only.
 
-**Status:** 🚧 In progress — all four agents and the retry loop are done; API endpoint and tracing coming next.
+**Status:** 🚧 In progress — agents, `/query` API, tracing and query logs are done; evaluation and final docs coming next.
 
 ## Architecture
 
@@ -99,6 +99,56 @@ grounded or after `PIPELINE__MAX_RETRIES` retries (default 2, max 3).
 the user gets a clear "could not find a reliable answer" message instead of a possibly
 wrong one.
 
+## API
+
+```bash
+curl -X POST http://localhost:8000/query \
+  -H "Content-Type: application/json" \
+  -d '{"question": "How many paid leave days do I get?"}'
+```
+
+Response shape:
+
+```json
+{
+  "answer": "You get 24 days of paid leave per year [1].",
+  "grounded": true,
+  "confidence": 1.0,
+  "sources": [{"title": "Employee Handbook", "section": "Leave Policy", "page_number": 3, "source_path": "data/hr/handbook.pdf"}],
+  "rewritten_query": "annual paid leave entitlement",
+  "collections": ["hr_policies"],
+  "retries": 0,
+  "request_id": "5f2c...",
+  "latency_ms": 2140
+}
+```
+
+*Example of the response format, not measured output.*
+
+- Returns `200` with `grounded: false` and a clear message when no reliable answer is found.
+- Returns `503` if an Azure service fails; internal error details are not sent to the client.
+- The endpoint is a plain `def`, so FastAPI runs the blocking graph call in its thread pool.
+
+## Observability
+
+**LangSmith tracing.** Set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and
+`LANGSMITH_PROJECT`. Every graph node and LLM call appears as a step in the trace; Azure AI
+Search and embedding calls are added with `@traceable`. Each trace carries the API
+`request_id` in its metadata, so a request from the logs can be found in LangSmith.
+
+**Query logs in Postgres.** Every query is saved to `query_logs` (question, rewritten query,
+collections, answer, grounded, confidence, retries, sources, latency, error). The write
+happens after the response is sent, and a database failure never fails an answer. A partial
+index on `grounded = false` keeps the "show me recent failed answers" review query fast:
+
+```sql
+SELECT created_at, question, confidence
+FROM query_logs
+WHERE grounded = false
+ORDER BY created_at DESC
+LIMIT 50;
+```
+
 ## Tech stack
 
 Python · LangGraph · LangChain · Azure OpenAI · Azure AI Search · Azure Document Intelligence ·
@@ -123,11 +173,12 @@ docker compose up --build
 
 ```
 src/rag_pipeline/
-├── api/          # FastAPI app and routes
-├── core/         # logging and shared utilities
+├── api/          # FastAPI app, /health and /query routes
+├── core/         # logging, LangSmith tracing, LLM factory
 ├── agents/       # LangGraph graph, state and the four agents
 ├── ingestion/    # parser, chunker, embedder, indexer, pipeline, CLI
 ├── retrieval/    # Azure AI Search hybrid retriever
+├── storage/      # Postgres query logs
 └── config.py     # typed settings, grouped per Azure service
 tests/
 data/             # local source documents (git-ignored)
