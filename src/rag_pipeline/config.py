@@ -68,6 +68,8 @@ class Settings(BaseSettings):
     collections: dict[str, str] = Field(default_factory=lambda: dict(DEFAULT_COLLECTIONS))
 
     database_url: SecretStr = SecretStr("postgresql://rag:rag@localhost:5432/rag")
+    # Query logs are useful but not required to answer; turn off where there is no database.
+    query_logging_enabled: bool = True
 
 
 @lru_cache
