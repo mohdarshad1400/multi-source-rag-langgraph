@@ -6,7 +6,9 @@ from rag_pipeline.config import get_settings
 
 
 @pytest.fixture(autouse=True)
-def _clear_settings_cache():
+def _isolated_settings(monkeypatch):
+    # Tests never connect to a real database unless they ask for one.
+    monkeypatch.setenv("QUERY_LOGGING_ENABLED", "false")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

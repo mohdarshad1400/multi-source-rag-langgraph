@@ -11,6 +11,7 @@ import logging
 from azure.core.credentials import AzureKeyCredential
 from azure.search.documents import SearchClient
 from azure.search.documents.models import QueryType, VectorizedQuery
+from langsmith import traceable
 
 from rag_pipeline.config import AzureSearchSettings
 from rag_pipeline.ingestion.indexer import SEMANTIC_CONFIG
@@ -49,6 +50,7 @@ class AzureSearchRetriever:
             credential=AzureKeyCredential(settings.api_key.get_secret_value()),
         )
 
+    @traceable(run_type="retriever", name="azure_search_children")
     def search_children(
         self, query: str, vector: list[float], collections: list[str], top_k: int
     ) -> list[SearchHit]:
@@ -83,6 +85,7 @@ class AzureSearchRetriever:
         )
         return hits
 
+    @traceable(run_type="retriever", name="azure_search_parents")
     def get_parents(self, parent_ids: list[str]) -> dict[str, ParentRecord]:
         if not parent_ids:
             return {}

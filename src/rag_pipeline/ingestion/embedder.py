@@ -2,6 +2,7 @@
 
 import logging
 
+from langsmith import traceable
 from openai import AzureOpenAI
 
 from rag_pipeline.config import AzureOpenAISettings
@@ -22,6 +23,7 @@ class AzureOpenAIEmbedder:
             max_retries=5,
         )
 
+    @traceable(run_type="embedding", name="azure_openai_embed")
     def embed(self, texts: list[str]) -> list[list[float]]:
         vectors: list[list[float]] = []
         for start in range(0, len(texts), self._batch_size):
