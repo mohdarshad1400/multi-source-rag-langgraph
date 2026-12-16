@@ -8,7 +8,7 @@ to return grounded answers with a confidence score.
 > The original code is proprietary, so this version is written from scratch and uses
 > public/sample documents only.
 
-**Status:** 🚧 In progress — agents, `/query` API, tracing and query logs are done; evaluation and final docs coming next.
+**Status:** 🚧 In progress — pipeline, API, observability and evaluation harness are done; final docs coming next.
 
 ## Architecture
 
@@ -149,6 +149,27 @@ ORDER BY created_at DESC
 LIMIT 50;
 ```
 
+## Evaluation
+
+`python -m rag_pipeline.evaluation --cases eval/questions.jsonl` runs the full graph over a
+question set and writes per-case results plus a markdown report. Case format and how to
+write cases: [`eval/README.md`](eval/README.md).
+
+| Metric | What it checks |
+|---|---|
+| Routing accuracy | The expected collection was among those searched |
+| Source hit rate | At least one expected document was cited |
+| Grounded rate | Answerable questions whose answer passed verification |
+| Key facts present | Grounded answers that contain every `must_include` term |
+| Correct refusal rate | Unanswerable questions that got the fallback instead of an answer |
+| Latency p50 / p95 | End-to-end time per question |
+
+Unanswerable questions are part of the set on purpose: a system that always answers can
+score well on grounded rate while making things up when the documents are silent.
+
+**Results:** not run yet for this version, because it needs Azure resources. The report
+from the first real run will be added here.
+
 ## Tech stack
 
 Python · LangGraph · LangChain · Azure OpenAI · Azure AI Search · Azure Document Intelligence ·
@@ -175,6 +196,7 @@ docker compose up --build
 src/rag_pipeline/
 ├── api/          # FastAPI app, /health and /query routes
 ├── core/         # logging, LangSmith tracing, LLM factory
+├── evaluation/   # eval dataset, metrics, runner and CLI
 ├── agents/       # LangGraph graph, state and the four agents
 ├── ingestion/    # parser, chunker, embedder, indexer, pipeline, CLI
 ├── retrieval/    # Azure AI Search hybrid retriever
@@ -182,4 +204,5 @@ src/rag_pipeline/
 └── config.py     # typed settings, grouped per Azure service
 tests/
 data/             # local source documents (git-ignored)
+eval/             # eval cases (example set included)
 ```
