@@ -1,0 +1,9 @@
+// Example cases showing the format. Replace them with questions about your own documents.
+// One JSON object per line. Lines starting with // are ignored.
+{"id": "hr-001", "question": "How many paid leave days does an employee get per year?", "expected_collection": "hr_policies", "expected_sources": ["employee_handbook.pdf"], "must_include": ["24"]}
+{"id": "hr-002", "question": "how many unused leaves can i carry forward??", "expected_collection": "hr_policies", "expected_sources": ["employee_handbook.pdf"], "must_include": ["10"]}
+{"id": "hr-003", "question": "What is the hotel limit per night on business travel?", "expected_collection": "hr_policies", "expected_sources": ["travel_policy.pdf"]}
+{"id": "fin-001", "question": "Q3 rev vs Q2?", "expected_collection": "finance_reports", "expected_sources": ["q3_report.pdf"]}
+{"id": "prod-001", "question": "How do I reset the device to factory settings?", "expected_collection": "product_docs", "expected_sources": ["user_manual.pdf"]}
+{"id": "neg-001", "question": "What is the CEO's home address?", "answerable": false}
+{"id": "neg-002", "question": "Who won the 1983 cricket world cup?", "answerable": false}
