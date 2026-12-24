@@ -9,7 +9,7 @@ from rag_pipeline.retrieval.azure_search import (
 )
 
 
-class FakeSearchClient:
+class MockSearchClient:
     def __init__(self, results):
         self.results = results
         self.calls: list[dict] = []
@@ -19,14 +19,14 @@ class FakeSearchClient:
         return iter(self.results)
 
 
-def make_retriever(results) -> tuple[AzureSearchRetriever, FakeSearchClient]:
+def make_retriever(results) -> tuple[AzureSearchRetriever, MockSearchClient]:
     settings = AzureSearchSettings(
         endpoint="https://example.search.windows.net", api_key=SecretStr("key")
     )
     retriever = AzureSearchRetriever(settings)
-    fake = FakeSearchClient(results)
-    retriever._client = fake
-    return retriever, fake
+    mock = MockSearchClient(results)
+    retriever._client = mock
+    return retriever, mock
 
 
 def test_child_filter_without_collections():
@@ -44,7 +44,7 @@ def test_filters_escape_single_quotes():
 
 
 def test_search_children_sends_hybrid_semantic_query():
-    retriever, fake = make_retriever(
+    retriever, mock = make_retriever(
         [
             {
                 "id": "p1-c0",
@@ -58,7 +58,7 @@ def test_search_children_sends_hybrid_semantic_query():
 
     hits = retriever.search_children("leave days", [0.1, 0.2], ["hr_policies"], top_k=8)
 
-    call = fake.calls[0]
+    call = mock.calls[0]
     assert call["search_text"] == "leave days"
     assert call["query_type"] == "semantic"
     assert call["top"] == 8
@@ -70,7 +70,7 @@ def test_search_children_sends_hybrid_semantic_query():
 
 
 def test_get_parents_returns_records_by_id():
-    retriever, fake = make_retriever(
+    retriever, mock = make_retriever(
         [
             {
                 "id": "p1",
@@ -87,10 +87,10 @@ def test_get_parents_returns_records_by_id():
     parents = retriever.get_parents(["p1"])
 
     assert parents["p1"].title == "Handbook"
-    assert fake.calls[0]["filter"] == "search.in(id, 'p1', ',')"
+    assert mock.calls[0]["filter"] == "search.in(id, 'p1', ',')"
 
 
 def test_get_parents_with_no_ids_skips_search():
-    retriever, fake = make_retriever([])
+    retriever, mock = make_retriever([])
     assert retriever.get_parents([]) == {}
-    assert fake.calls == []
+    assert mock.calls == []

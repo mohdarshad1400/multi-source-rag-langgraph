@@ -192,7 +192,7 @@ first real run will be added here.
 | Rewrite failure falls back to the original question | Rewriting only improves search, so it should never fail the request. |
 | Query logging is best effort | Logs are useful but not needed to answer; a database outage must not take answers down. |
 | Plain `def` endpoint | The graph makes blocking calls; FastAPI runs a `def` endpoint in its thread pool, so the event loop stays free. |
-| Agents depend on small `Protocol`s, not Azure clients | Every agent is tested with fakes; CI runs the full suite with no Azure access. |
+| Agents depend on small `Protocol`s, not Azure clients | Every agent is tested with mocks; CI runs the full suite with no Azure access. |
 
 ## Things found while building
 
@@ -289,7 +289,7 @@ src/rag_pipeline/
 ├── retrieval/    # Azure AI Search hybrid retriever
 ├── storage/      # Postgres query logs
 └── config.py     # typed settings, grouped per Azure service
-tests/            # unit tests with fakes, plus Postgres integration tests
+tests/            # unit tests with mocks, plus Postgres integration tests
 data/             # local source documents (git-ignored)
 eval/             # eval cases (example set included)
 ```

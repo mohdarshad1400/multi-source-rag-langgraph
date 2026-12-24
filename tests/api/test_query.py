@@ -24,7 +24,7 @@ GROUNDED_STATE = {
 }
 
 
-class FakeGraph:
+class MockGraph:
     def __init__(self, state: dict | None = None, error: Exception | None = None):
         self.state = state
         self.error = error
@@ -37,7 +37,7 @@ class FakeGraph:
         return self.state
 
 
-class FakeStore:
+class MockStore:
     def __init__(self) -> None:
         self.entries = []
 
@@ -49,11 +49,11 @@ class FakeStore:
 
 
 @pytest.fixture
-def store() -> FakeStore:
-    return FakeStore()
+def store() -> MockStore:
+    return MockStore()
 
 
-def make_client(graph: FakeGraph, store: FakeStore) -> TestClient:
+def make_client(graph: MockGraph, store: MockStore) -> TestClient:
     app = create_app()
     app.dependency_overrides[get_graph] = lambda: graph
     app.dependency_overrides[get_query_log_store] = lambda: store
@@ -61,7 +61,7 @@ def make_client(graph: FakeGraph, store: FakeStore) -> TestClient:
 
 
 def test_returns_grounded_answer_with_sources(store):
-    with make_client(FakeGraph(GROUNDED_STATE), store) as client:
+    with make_client(MockGraph(GROUNDED_STATE), store) as client:
         response = client.post("/query", json={"question": "How many leave days do I get?"})
 
     assert response.status_code == 200
@@ -76,7 +76,7 @@ def test_returns_grounded_answer_with_sources(store):
 
 
 def test_request_id_matches_header_and_trace_metadata(store):
-    graph = FakeGraph(GROUNDED_STATE)
+    graph = MockGraph(GROUNDED_STATE)
     with make_client(graph, store) as client:
         response = client.post(
             "/query", json={"question": "leave days?"}, headers={"x-request-id": "req-123"}
@@ -89,14 +89,14 @@ def test_request_id_matches_header_and_trace_metadata(store):
 
 
 def test_question_is_stripped_before_graph(store):
-    graph = FakeGraph(GROUNDED_STATE)
+    graph = MockGraph(GROUNDED_STATE)
     with make_client(graph, store) as client:
         client.post("/query", json={"question": "   leave days?  "})
     assert graph.calls[0][0] == {"question": "leave days?"}
 
 
 def test_successful_query_is_logged(store):
-    with make_client(FakeGraph(GROUNDED_STATE), store) as client:
+    with make_client(MockGraph(GROUNDED_STATE), store) as client:
         client.post("/query", json={"question": "How many leave days do I get?"})
 
     assert len(store.entries) == 1
@@ -110,7 +110,7 @@ def test_successful_query_is_logged(store):
 def test_ungrounded_fallback_is_still_200(store):
     state = {**GROUNDED_STATE, "answer": "I could not find...", "grounded": False}
     state.update(confidence=0.0, retry_count=2, sources=[])
-    with make_client(FakeGraph(state), store) as client:
+    with make_client(MockGraph(state), store) as client:
         response = client.post("/query", json={"question": "Who won the 1983 World Cup?"})
 
     assert response.status_code == 200
@@ -119,7 +119,7 @@ def test_ungrounded_fallback_is_still_200(store):
 
 
 def test_graph_failure_returns_503_and_is_logged(store):
-    graph = FakeGraph(error=TimeoutError("azure openai timeout"))
+    graph = MockGraph(error=TimeoutError("azure openai timeout"))
     with make_client(graph, store) as client:
         response = client.post("/query", json={"question": "leave days?"})
 
@@ -131,7 +131,7 @@ def test_graph_failure_returns_503_and_is_logged(store):
 
 @pytest.mark.parametrize("question", ["", "  ", "hi", "x" * 2001])
 def test_invalid_questions_are_rejected(store, question):
-    graph = FakeGraph(GROUNDED_STATE)
+    graph = MockGraph(GROUNDED_STATE)
     with make_client(graph, store) as client:
         response = client.post("/query", json={"question": question})
     assert response.status_code == 422
