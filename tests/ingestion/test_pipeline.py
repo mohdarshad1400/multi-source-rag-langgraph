@@ -8,7 +8,7 @@ from rag_pipeline.ingestion.pipeline import IngestionPipeline
 from tests.ingestion.conftest import SAMPLE_MARKDOWN, word_counter
 
 
-class FakeParser:
+class MockParser:
     def __init__(self, fail_on: str | None = None) -> None:
         self.fail_on = fail_on
 
@@ -23,7 +23,7 @@ class FakeParser:
         )
 
 
-class FakeEmbedder:
+class MockEmbedder:
     def __init__(self) -> None:
         self.inputs: list[str] = []
 
@@ -32,7 +32,7 @@ class FakeEmbedder:
         return [[0.1, 0.2, 0.3] for _ in texts]
 
 
-class FakeIndexer:
+class MockIndexer:
     def __init__(self) -> None:
         self.uploaded = []
         self.deleted: list[str] = []
@@ -57,8 +57,8 @@ def chunker() -> ParentChildChunker:
 
 
 def test_only_children_get_embeddings(chunker, tmp_path):
-    embedder, indexer = FakeEmbedder(), FakeIndexer()
-    pipeline = IngestionPipeline(FakeParser(), chunker, embedder, indexer)
+    embedder, indexer = MockEmbedder(), MockIndexer()
+    pipeline = IngestionPipeline(MockParser(), chunker, embedder, indexer)
 
     pipeline.ingest_file(tmp_path / "handbook.pdf", "hr_policies")
 
@@ -70,8 +70,8 @@ def test_only_children_get_embeddings(chunker, tmp_path):
 
 
 def test_old_chunks_are_deleted_before_upload(chunker, tmp_path):
-    indexer = FakeIndexer()
-    pipeline = IngestionPipeline(FakeParser(), chunker, FakeEmbedder(), indexer)
+    indexer = MockIndexer()
+    pipeline = IngestionPipeline(MockParser(), chunker, MockEmbedder(), indexer)
 
     pipeline.ingest_file(tmp_path / "handbook.pdf", "hr_policies")
 
@@ -79,8 +79,8 @@ def test_old_chunks_are_deleted_before_upload(chunker, tmp_path):
 
 
 def test_embedding_text_includes_section_heading(chunker, tmp_path):
-    embedder = FakeEmbedder()
-    pipeline = IngestionPipeline(FakeParser(), chunker, embedder, FakeIndexer())
+    embedder = MockEmbedder()
+    pipeline = IngestionPipeline(MockParser(), chunker, embedder, MockIndexer())
 
     pipeline.ingest_file(tmp_path / "handbook.pdf", "hr_policies")
 
@@ -91,7 +91,7 @@ def test_one_bad_file_does_not_stop_the_batch(chunker, tmp_path):
     for name in ("a.pdf", "broken.pdf", "c.pdf", "notes.txt"):
         (tmp_path / name).write_bytes(b"x")
     pipeline = IngestionPipeline(
-        FakeParser(fail_on="broken.pdf"), chunker, FakeEmbedder(), FakeIndexer()
+        MockParser(fail_on="broken.pdf"), chunker, MockEmbedder(), MockIndexer()
     )
 
     report = pipeline.ingest_directory(tmp_path, "hr_policies")

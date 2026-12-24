@@ -10,7 +10,7 @@ SOURCE = SourceRef(
 )
 
 
-class FakeGraph:
+class MockGraph:
     def __init__(self, fail_on: set[str] | None = None):
         self.fail_on = fail_on or set()
         self.configs: list[dict] = []
@@ -42,7 +42,7 @@ CASES = [
 
 
 def test_run_eval_scores_cases_and_continues_after_a_failure():
-    graph = FakeGraph(fail_on={"broken question"})
+    graph = MockGraph(fail_on={"broken question"})
     results, summary = run_eval(graph, CASES)
 
     assert [r.case_id for r in results] == ["hr-001", "hr-002"]
@@ -55,14 +55,14 @@ def test_run_eval_scores_cases_and_continues_after_a_failure():
 
 
 def test_each_case_is_tagged_for_langsmith():
-    graph = FakeGraph()
+    graph = MockGraph()
     run_eval(graph, CASES[:1])
     assert graph.configs[0]["run_name"] == "rag-eval"
     assert graph.configs[0]["metadata"] == {"case_id": "hr-001"}
 
 
 def test_report_shows_percentages_and_na():
-    _, summary = run_eval(FakeGraph(), CASES[:1])
+    _, summary = run_eval(MockGraph(), CASES[:1])
     report = render_report(
         summary, "eval/questions.jsonl", datetime(2026, 1, 5, 10, 30, tzinfo=UTC)
     )
@@ -73,7 +73,7 @@ def test_report_shows_percentages_and_na():
 
 
 def test_write_outputs_creates_run_folder(tmp_path):
-    results, summary = run_eval(FakeGraph(), CASES[:1])
+    results, summary = run_eval(MockGraph(), CASES[:1])
     run_dir = write_outputs(
         tmp_path, results, summary, "cases.jsonl", run_at=datetime(2026, 1, 5, tzinfo=UTC)
     )

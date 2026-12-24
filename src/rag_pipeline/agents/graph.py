@@ -54,7 +54,7 @@ def build_graph(
 
 def build_default_graph(settings: Settings) -> CompiledStateGraph:
     """Wire the graph with the real Azure clients."""
-    # Imported here so tests that use fakes never need Azure settings.
+    # Imported here so tests that use mocks never need Azure settings.
     from rag_pipeline.core.llm import build_chat_model
     from rag_pipeline.ingestion.embedder import AzureOpenAIEmbedder
     from rag_pipeline.retrieval.azure_search import AzureSearchRetriever

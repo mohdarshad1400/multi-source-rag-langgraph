@@ -4,7 +4,7 @@ from rag_pipeline.agents.control import (
     prepare_retry,
     route_after_verification,
 )
-from tests.agents.fakes import document
+from tests.agents.mocks import document
 
 
 def test_grounded_goes_to_finalize():

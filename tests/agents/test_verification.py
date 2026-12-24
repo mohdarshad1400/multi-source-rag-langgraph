@@ -1,5 +1,5 @@
 from rag_pipeline.agents.verification import ClaimCheck, VerificationAgent, VerificationOutput
-from tests.agents.fakes import SequenceLLM, document
+from tests.agents.mocks import SequenceLLM, document
 
 DOCS = [document("p1", "Employees get 24 days of paid leave per year.")]
 

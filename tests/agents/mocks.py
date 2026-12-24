@@ -1,4 +1,4 @@
-"""Fakes shared by agent tests."""
+"""Mocks shared by agent tests."""
 
 from rag_pipeline.agents.query_rewrite import RewriteOutput
 from rag_pipeline.retrieval.models import ParentRecord, RetrievedDocument, SearchHit
@@ -10,7 +10,7 @@ COLLECTIONS = {
 }
 
 
-class FakeStructuredLLM:
+class MockStructuredLLM:
     def __init__(self, output: RewriteOutput | None = None, error: Exception | None = None):
         self.output = output
         self.error = error
@@ -50,7 +50,7 @@ class SequenceLLM:
         return self.calls[-1][1].content
 
 
-class FakeEmbedder:
+class MockEmbedder:
     def __init__(self) -> None:
         self.inputs: list[str] = []
 
@@ -71,7 +71,7 @@ def parent(pid: str, collection: str = "hr_policies") -> ParentRecord:
     )
 
 
-class FakeRetriever:
+class MockRetriever:
     def __init__(self, hits: list[SearchHit], parents: dict[str, ParentRecord]):
         self.hits = hits
         self.parents = parents
