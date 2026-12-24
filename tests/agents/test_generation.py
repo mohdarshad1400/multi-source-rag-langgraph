@@ -2,7 +2,7 @@ import pytest
 
 from rag_pipeline.agents.context import format_context
 from rag_pipeline.agents.generation import NO_DOCUMENTS_ANSWER, GenerationAgent, GenerationOutput
-from tests.agents.fakes import SequenceLLM, document
+from tests.agents.mocks import SequenceLLM, document
 
 DOCS = [
     document("p1", "Employees get 24 days of paid leave per year.", page=3),

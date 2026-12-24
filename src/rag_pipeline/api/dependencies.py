@@ -1,4 +1,4 @@
-"""FastAPI dependencies. Tests replace these with fakes via app.dependency_overrides."""
+"""FastAPI dependencies. Tests replace these with mocks via app.dependency_overrides."""
 
 from functools import lru_cache
 

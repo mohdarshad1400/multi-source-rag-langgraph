@@ -1,6 +1,6 @@
 """Ingestion pipeline: ties parser, chunker, embedder and indexer together.
 
-Each step is passed in through a small Protocol, so tests can swap in fakes and
+Each step is passed in through a small Protocol, so tests can swap in mocks and
 run without any Azure resources.
 """
 

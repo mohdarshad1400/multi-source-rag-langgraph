@@ -1,6 +1,6 @@
 from rag_pipeline.agents.retrieval import RetrievalAgent
 from rag_pipeline.retrieval.models import SearchHit
-from tests.agents.fakes import FakeEmbedder, FakeRetriever, parent
+from tests.agents.mocks import MockEmbedder, MockRetriever, parent
 
 
 def hit(cid: str, pid: str, score: float, reranker: float | None = None) -> SearchHit:
@@ -15,8 +15,8 @@ def test_parents_are_deduplicated_and_ordered_by_best_child():
         hit("p2-c0", "p2", 0.03, reranker=3.5),
         hit("p1-c1", "p1", 0.01, reranker=1.0),
     ]
-    retriever = FakeRetriever(hits, {"p1": parent("p1"), "p2": parent("p2")})
-    agent = RetrievalAgent(retriever, FakeEmbedder())
+    retriever = MockRetriever(hits, {"p1": parent("p1"), "p2": parent("p2")})
+    agent = RetrievalAgent(retriever, MockEmbedder())
 
     docs = agent({"question": "q"})["documents"]
 
@@ -28,7 +28,7 @@ def test_parents_are_deduplicated_and_ordered_by_best_child():
 def test_max_parents_limits_documents():
     hits = [hit(f"p{i}-c0", f"p{i}", 1.0 - i / 10) for i in range(6)]
     parents = {f"p{i}": parent(f"p{i}") for i in range(6)}
-    agent = RetrievalAgent(FakeRetriever(hits, parents), FakeEmbedder(), max_parents=3)
+    agent = RetrievalAgent(MockRetriever(hits, parents), MockEmbedder(), max_parents=3)
 
     docs = agent({"question": "q"})["documents"]
 
@@ -36,8 +36,8 @@ def test_max_parents_limits_documents():
 
 
 def test_uses_rewritten_query_and_routed_collections():
-    retriever = FakeRetriever([], {})
-    embedder = FakeEmbedder()
+    retriever = MockRetriever([], {})
+    embedder = MockEmbedder()
     agent = RetrievalAgent(retriever, embedder, top_k=5)
 
     agent(
@@ -51,14 +51,14 @@ def test_uses_rewritten_query_and_routed_collections():
 
 
 def test_falls_back_to_question_without_rewrite():
-    embedder = FakeEmbedder()
-    RetrievalAgent(FakeRetriever([], {}), embedder)({"question": "original"})
+    embedder = MockEmbedder()
+    RetrievalAgent(MockRetriever([], {}), embedder)({"question": "original"})
     assert embedder.inputs == ["original"]
 
 
 def test_missing_parent_is_skipped():
     hits = [hit("p1-c0", "p1", 0.9), hit("p2-c0", "p2", 0.8)]
-    agent = RetrievalAgent(FakeRetriever(hits, {"p2": parent("p2")}), FakeEmbedder())
+    agent = RetrievalAgent(MockRetriever(hits, {"p2": parent("p2")}), MockEmbedder())
 
     docs = agent({"question": "q"})["documents"]
 
@@ -66,12 +66,12 @@ def test_missing_parent_is_skipped():
 
 
 def test_no_hits_returns_empty_documents():
-    agent = RetrievalAgent(FakeRetriever([], {}), FakeEmbedder())
+    agent = RetrievalAgent(MockRetriever([], {}), MockEmbedder())
     assert agent({"question": "q"}) == {"documents": []}
 
 
 def test_citation_format():
     hits = [hit("p1-c0", "p1", 0.9)]
-    agent = RetrievalAgent(FakeRetriever(hits, {"p1": parent("p1")}), FakeEmbedder())
+    agent = RetrievalAgent(MockRetriever(hits, {"p1": parent("p1")}), MockEmbedder())
     doc = agent({"question": "q"})["documents"][0]
     assert doc.citation == "Employee Handbook, p.3"

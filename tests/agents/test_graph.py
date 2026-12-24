@@ -5,10 +5,10 @@ from rag_pipeline.agents.query_rewrite import QueryRewriteAgent, RewriteOutput
 from rag_pipeline.agents.retrieval import RetrievalAgent
 from rag_pipeline.agents.verification import ClaimCheck, VerificationAgent, VerificationOutput
 from rag_pipeline.retrieval.models import SearchHit
-from tests.agents.fakes import (
+from tests.agents.mocks import (
     COLLECTIONS,
-    FakeEmbedder,
-    FakeRetriever,
+    MockEmbedder,
+    MockRetriever,
     SequenceLLM,
     parent,
 )
@@ -22,13 +22,13 @@ UNSUPPORTED = VerificationOutput(
 
 
 def make_graph(rewrite_llm, generation_llm, verification_llm, max_retries=2):
-    retriever = FakeRetriever(
+    retriever = MockRetriever(
         [SearchHit(id="p1-c0", parent_id="p1", content="24 days", score=0.9)],
         {"p1": parent("p1")},
     )
     graph = build_graph(
         QueryRewriteAgent(rewrite_llm, COLLECTIONS),
-        RetrievalAgent(retriever, FakeEmbedder()),
+        RetrievalAgent(retriever, MockEmbedder()),
         GenerationAgent(generation_llm),
         VerificationAgent(verification_llm, min_confidence=0.7),
         max_retries=max_retries,
