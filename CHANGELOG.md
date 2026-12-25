@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.1
+
+- Tests: test helpers renamed to `Mock*` names and `tests/agents/mocks.py`. No behaviour change.
+
 ## v1.0.0
 
 First complete version.
